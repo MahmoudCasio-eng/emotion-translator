@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - المسؤول</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo" style="margin-bottom: 20px;">
+            <i class="fas fa-cogs"></i>
+            FoodOrder - المسؤول
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="index.html" class="active"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a></li>
+            <li><a href="users.html"><i class="fas fa-users"></i> المستخدمين</a></li>
+            <li><a href="restaurants.html"><i class="fas fa-utensils"></i> المطاعم</a></li>
+            <li><a href="deliveries.html"><i class="fas fa-motorcycle"></i> مناديب التوصيل</a></li>
+            <li><a href="orders.html"><i class="fas fa-box"></i> الطلبات</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-bar"></i> التقارير</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <nav class="navbar">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo" style="margin: 0;">
+                    <i class="fas fa-cogs"></i>
+                    لوحة التحكم
+                </div>
+                <div class="user-actions">
+                    <div class="user-info" id="user-info">
+                        <span>مرحبا</span>
+                    </div>
+                    <button class="btn btn-outline" onclick="app.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        تسجيل الخروج
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <div style="margin-top: 30px;">
+            <!-- Dashboard Stats -->
+            <div class="dashboard-grid" id="dashboard-stats">
+                <div class="card stat-card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-users" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                        <h3 id="total-users">0</h3>
+                        <p>إجمالي المستخدمين</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-utensils" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                        <h3 id="total-restaurants">0</h3>
+                        <p>إجمالي المطاعم</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-motorcycle" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                        <h3 id="total-deliveries">0</h3>
+                        <p>إجمالي مناديب التوصيل</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-box" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                        <h3 id="total-orders">0</h3>
+                        <p>إجمالي الطلبات</p>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-money-bill-wave" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                        <h3 id="total-revenue">0 EGP</h3>
+                        <p>إجمالي الإيرادات</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="dashboard-grid" style="margin-top: 20px;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">حالة الطلبات</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <h4><span class="status-badge pending">معلق</span></h4>
+                                <p><span id="pending-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge confirmed">مؤكد</span></h4>
+                                <p><span id="confirmed-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge preparing">جاري التحضير</span></h4>
+                                <p><span id="preparing-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge ready">جاهز للتوصيل</span></h4>
+                                <p><span id="ready-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge on-way">في الطريق</span></h4>
+                                <p><span id="on-way-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge delivered">تم التوصيل</span></h4>
+                                <p><span id="delivered-orders">0</span> طلب</p>
+                            </div>
+                            <div>
+                                <h4><span class="status-badge cancelled">ملغي</span></h4>
+                                <p><span id="cancelled-orders">0</span> طلب</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">نظرة عامة</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <h4><i class="fas fa-users"></i> المستخدمين النشطين</h4>
+                                <p><span id="active-users">0</span> مستخدم</p>
+                            </div>
+                            <div>
+                                <h4><i class="fas fa-utensils"></i> المطاعم النشطة</h4>
+                                <p><span id="active-restaurants">0</span> مطعم</p>
+                            </div>
+                            <div>
+                                <h4><i class="fas fa-motorcycle"></i> مناديب نشطين</h4>
+                                <p><span id="active-deliveries">0</span> مندوب</p>
+                            </div>
+                            <div>
+                                <h4><i class="fas fa-chart-line"></i> نمو هذا الشهر</h4>
+                                <p><span id="monthly-growth">0%</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <h3 class="card-title">آخر النشاطات</h3>
+                </div>
+                <div class="card-body">
+                    <div id="recent-activity">
+                        <div class="spinner"></div>
+                        <p style="text-align: center; margin-top: 10px;">جاري تحميل النشاطات...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <h3 class="card-title">إجراءات سريعة</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <button class="btn btn-primary" onclick="window.location.href='users.html'" style="padding: 20px;">
+                            <i class="fas fa-users" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            إدارة المستخدمين
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='restaurants.html'" style="padding: 20px;">
+                            <i class="fas fa-utensils" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            إدارة المطاعم
+                        </button>
+                        <button class="btn btn-success" onclick="window.location.href='deliveries.html'" style="padding: 20px;">
+                            <i class="fas fa-motorcycle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            إدارة مناديب التوصيل
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='orders.html'" style="padding: 20px;">
+                            <i class="fas fa-box" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            إدارة الطلبات
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder - المسؤول</h3>
+                    <p>إدارة النظام الكامل من هنا</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load dashboard stats
+                await loadDashboardStats();
+                
+                // Load recent activity
+                await loadRecentActivity();
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                app.showNotification('فشل تحميل لوحة التحكم', 'error');
+            }
+        });
+
+        async function loadDashboardStats() {
+            try {
+                const response = await app.makeRequest('/admin/stats');
+                const stats = response.data;
+                
+                // Update main stats
+                document.getElementById('total-users').textContent = stats.totals.users || 0;
+                document.getElementById('total-restaurants').textContent = stats.totals.restaurants || 0;
+                document.getElementById('total-deliveries').textContent = stats.totals.deliveries || 0;
+                document.getElementById('total-orders').textContent = stats.totals.orders || 0;
+                document.getElementById('total-revenue').textContent = `${stats.totals.revenue || 0} EGP`;
+                
+                // Update order status stats
+                document.getElementById('pending-orders').textContent = stats.orders.pending || 0;
+                document.getElementById('confirmed-orders').textContent = stats.orders.confirmed || 0;
+                document.getElementById('preparing-orders').textContent = stats.orders.preparing || 0;
+                document.getElementById('ready-orders').textContent = stats.orders.ready || 0;
+                document.getElementById('on-way-orders').textContent = stats.orders.onTheWay || 0;
+                document.getElementById('delivered-orders').textContent = stats.orders.delivered || 0;
+                document.getElementById('cancelled-orders').textContent = stats.orders.cancelled || 0;
+                
+                // Update overview stats (mock data for demo)
+                document.getElementById('active-users').textContent = Math.floor((stats.totals.users || 0) * 0.7);
+                document.getElementById('active-restaurants').textContent = Math.floor((stats.totals.restaurants || 0) * 0.8);
+                document.getElementById('active-deliveries').textContent = Math.floor((stats.totals.deliveries || 0) * 0.6);
+                document.getElementById('monthly-growth').textContent = '+15%';
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadRecentActivity() {
+            try {
+                // In a real app, this would be an API call
+                // For demo purposes, we'll use mock data
+                const activities = [
+                    {
+                        type: 'new_order',
+                        message: 'تم استلام طلب جديد #ORD-2024-1234',
+                        timestamp: new Date(),
+                        user: 'Ahmed Mohamed'
+                    },
+                    {
+                        type: 'restaurant_approved',
+                        message: 'تم الموافقة على مطعم بيتزا هت',
+                        timestamp: new Date(Date.now() - 3600000),
+                        user: 'Admin'
+                    },
+                    {
+                        type: 'delivery_verified',
+                        message: 'تم توثيق مندوب التوصيل محمد علي',
+                        timestamp: new Date(Date.now() - 7200000),
+                        user: 'Admin'
+                    },
+                    {
+                        type: 'order_completed',
+                        message: 'تم توصيل الطلب #ORD-2024-1233',
+                        timestamp: new Date(Date.now() - 10800000),
+                        user: 'Mohamed Delivery'
+                    },
+                    {
+                        type: 'new_user',
+                        message: 'انضم مستخدم جديد: Fatma Ahmed',
+                        timestamp: new Date(Date.now() - 14400000),
+                        user: 'System'
+                    }
+                ];
+                
+                displayRecentActivity(activities);
+                
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                document.getElementById('recent-activity').innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><p>فشل تحميل النشاطات</p></div>';
+            }
+        }
+
+        function displayRecentActivity(activities) {
+            const container = document.getElementById('recent-activity');
+            
+            if (!activities || activities.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><p>لا يوجد نشاطات حديثة</p></div>';
+                return;
+            }
+            
+            container.innerHTML = activities.map(activity => `
+                <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background-color: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        ${getActivityIcon(activity.type)}
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="margin-bottom: 5px;">${activity.message}</p>
+                        <p style="color: #666; font-size: 14px;">
+                            ${activity.user} • ${app.formatDate(activity.timestamp)}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'new_order': '<i class="fas fa-box" style="color: var(--primary-color);"></i>',
+                'restaurant_approved': '<i class="fas fa-check-circle" style="color: var(--success-color);"></i>',
+                'delivery_verified': '<i class="fas fa-user-check" style="color: var(--secondary-color);"></i>',
+                'order_completed': '<i class="fas fa-check-double" style="color: var(--success-color);"></i>',
+                'new_user': '<i class="fas fa-user-plus" style="color: var(--info-color);"></i>',
+                'new_restaurant': '<i class="fas fa-store" style="color: var(--warning-color);"></i>',
+                'order_cancelled': '<i class="fas fa-times-circle" style="color: var(--danger-color);"></i>'
+            };
+            return icons[type] || '<i class="fas fa-info-circle"></i>';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            sidebar.classList.toggle('active');
+            
+            if (sidebar.classList.contains('active')) {
+                mainContent.style.marginLeft = '0';
+            } else {
+                mainContent.style.marginLeft = '250px';
+            }
+        }
+
+        // Initialize sidebar for mobile
+        if (window.innerWidth <= 768) {
+            document.querySelector('.sidebar').classList.remove('active');
+            document.querySelector('.main-content').style.marginLeft = '0';
+        }
+
+        // Real-time updates
+        if (window.socket) {
+            window.socket.on('newOrder', (data) => {
+                // Update stats
+                loadDashboardStats();
+                
+                // Show notification
+                app.showNotification(`طلب جديد: #${data.orderNumber}`, 'success');
+                
+                // Add to recent activity
+                const activity = {
+                    type: 'new_order',
+                    message: `تم استلام طلب جديد #${data.orderNumber}`,
+                    timestamp: new Date(),
+                    user: data.user?.username || 'غير معروف'
+                };
+                
+                // In a real app, we would fetch the updated activity
+                // For demo, we'll just show a notification
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - مندوب التوصيل</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-motorcycle"></i>
+                FoodOrder - مندوب التوصيل
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">لوحة التحكم</a></li>
+                <li><a href="available-orders.html">الطلبات المتاحة</a></li>
+                <li><a href="current-order.html">الطلب الحالي</a></li>
+                <li><a href="history.html">السجل</a></li>
+                <li><a href="profile.html">ملفي الشخصي</a></li>
+            </ul>
+            <div class="user-actions">
+                <div class="user-info" id="user-info">
+                    <span>مرحبا</span>
+                </div>
+                <button class="btn btn-outline" onclick="app.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container" style="margin-top: 30px;">
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid" id="dashboard-stats">
+            <div class="card stat-card">
+                <div class="card-body" style="text-align: center;">
+                    <i class="fas fa-box" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                    <h3 id="total-deliveries">0</h3>
+                    <p>إجمالي التوصيلات</p>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body" style="text-align: center;">
+                    <i class="fas fa-money-bill-wave" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                    <h3 id="total-earnings">0 EGP</h3>
+                    <p>إجمالي الأرباح</p>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body" style="text-align: center;">
+                    <i class="fas fa-star" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                    <h3 id="delivery-rating">0</h3>
+                    <p>التقييم</p>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-body" style="text-align: center;">
+                    <i class="fas fa-clock" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                    <h3 id="available-status">غير متاح</h3>
+                    <p>الحالة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+                <h3 class="card-title">إجراءات سريعة</h3>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <button class="btn btn-primary" onclick="window.location.href='available-orders.html'" style="padding: 20px;">
+                        <i class="fas fa-box" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        عرض الطلبات المتاحة
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='current-order.html'" style="padding: 20px;">
+                        <i class="fas fa-motorcycle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        الطلب الحالي
+                    </button>
+                    <button class="btn btn-success" onclick="toggleAvailability()" style="padding: 20px;">
+                        <i class="fas fa-toggle-on" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        <span id="availability-toggle-text">تفعيل التوفر</span>
+                    </button>
+                    <button class="btn btn-outline" onclick="updateLocation()" style="padding: 20px;">
+                        <i class="fas fa-map-marker-alt" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        تحديث الموقع
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Order -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+                <h3 class="card-title">الطلب الحالي</h3>
+                <button class="btn btn-sm btn-outline" onclick="window.location.href='current-order.html'">
+                    عرض التفاصيل
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="current-order-info">
+                    <div class="empty-state">
+                        <i class="fas fa-box"></i>
+                        <p>لا يوجد طلب حالي</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery Stats -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+                <h3 class="card-title">إحصائيات التوصيل</h3>
+            </div>
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                    <div>
+                        <h4><i class="fas fa-box"></i> طلبات اليوم</h4>
+                        <p><span id="today-deliveries">0</span> طلب</p>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-clock"></i> متوسط وقت التوصيل</h4>
+                        <p><span id="avg-delivery-time">0</span> دقيقة</p>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-star"></i> تقييمات اليوم</h4>
+                        <p><span id="today-ratings">0</span> تقييم</p>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-motorcycle"></i> مسافة التوصيل</h4>
+                        <p><span id="total-distance">0</span> كم</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Deliveries -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">آخر التوصيلات</h3>
+                <button class="btn btn-sm btn-outline" onclick="window.location.href='history.html'">
+                    عرض السجل الكامل
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="recent-deliveries">
+                    <div class="spinner"></div>
+                    <p style="text-align: center; margin-top: 10px;">جاري تحميل التوصيلات...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder - مندوب التوصيل</h3>
+                    <p>ادارة توصيلاتك بسهولة وفعالية</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Location Update Modal -->
+    <div class="modal" id="location-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">تحديث الموقع</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>الخطوط (Latitude)</label>
+                    <input type="text" id="latitude-input" placeholder="ادخل خطوط الموقع">
+                </div>
+                <div class="form-group">
+                    <label>الطول (Longitude)</label>
+                    <input type="text" id="longitude-input" placeholder="ادخل طول الموقع">
+                </div>
+                <p style="color: #666; font-size: 14px; margin-top: 15px;">
+                    يمكنك أيضًا استخدام زر تحديد الموقع الحالي.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('location-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveLocation()">حفظ الموقع</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let deliveryData = null;
+        let currentOrder = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load delivery data
+                await loadDeliveryData();
+                
+                // Load current order
+                await loadCurrentOrder();
+                
+                // Load recent deliveries
+                await loadRecentDeliveries();
+                
+                // Load dashboard stats
+                await loadDashboardStats();
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                app.showNotification('فشل تحميل لوحة التحكم', 'error');
+            }
+        });
+
+        async function loadDeliveryData() {
+            try {
+                const response = await app.makeRequest('/delivery/profile');
+                deliveryData = response;
+                
+                // Update availability status
+                updateAvailabilityStatus();
+                
+            } catch (error) {
+                console.error('Error loading delivery data:', error);
+                throw error;
+            }
+        }
+
+        function updateAvailabilityStatus() {
+            if (!deliveryData) return;
+            
+            const availableStatus = document.getElementById('available-status');
+            const availabilityToggle = document.getElementById('availability-toggle-text');
+            
+            if (deliveryData.isAvailable) {
+                availableStatus.textContent = 'متاح';
+                availableStatus.style.color = 'var(--success-color)';
+                availabilityToggle.textContent = 'إلغاء التوفر';
+            } else {
+                availableStatus.textContent = 'غير متاح';
+                availableStatus.style.color = 'var(--danger-color)';
+                availabilityToggle.textContent = 'تفعيل التوفر';
+            }
+        }
+
+        async function loadCurrentOrder() {
+            try {
+                const response = await app.makeRequest('/delivery/orders/current');
+                currentOrder = response.data;
+                
+                displayCurrentOrder();
+                
+            } catch (error) {
+                console.error('Error loading current order:', error);
+            }
+        }
+
+        function displayCurrentOrder() {
+            const container = document.getElementById('current-order-info');
+            
+            if (!currentOrder) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-box"></i>
+                        <p>لا يوجد طلب حالي</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <img src="${currentOrder.restaurant?.logo || '/assets/images/default-restaurant.png'}" 
+                         alt="${currentOrder.restaurant?.name}" 
+                         style="width: 80px; height: 80px; object-fit: cover; border-radius: var(--border-radius);">
+                    <div style="flex: 1;">
+                        <h4>طلب #${currentOrder.orderNumber}</h4>
+                        <p style="color: #666; font-size: 14px;"><i class="fas fa-store"></i> ${currentOrder.restaurant?.name}</p>
+                        <p style="color: #666; font-size: 14px;"><i class="fas fa-map-marker-alt"></i> ${currentOrder.deliveryAddress}</p>
+                        <p style="color: #666; font-size: 14px;"><i class="fas fa-money-bill-wave"></i> ${app.formatCurrency(currentOrder.total)}</p>
+                    </div>
+                    <div>
+                        <span class="status-badge on-way">
+                            ${getStatusText(currentOrder.status)}
+                        </span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <button class="btn btn-sm btn-primary" onclick="window.location.href='current-order.html'">
+                        <i class="fas fa-eye"></i>
+                        عرض التفاصيل
+                    </button>
+                    ${currentOrder.status === 'On the Way' ? `
+                        <button class="btn btn-sm btn-success" onclick="completeOrder()" style="margin-left: 10px;">
+                            <i class="fas fa-check"></i>
+                            استلام الطلب
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function loadRecentDeliveries() {
+            try {
+                const response = await app.makeRequest('/delivery/orders/history?limit=5');
+                const deliveries = response.data;
+                
+                displayRecentDeliveries(deliveries);
+                
+            } catch (error) {
+                console.error('Error loading recent deliveries:', error);
+                document.getElementById('recent-deliveries').innerHTML = '<div class="empty-state"><i class="fas fa-box"></i><p>فشل تحميل التوصيلات</p></div>';
+            }
+        }
+
+        function displayRecentDeliveries(deliveries) {
+            const container = document.getElementById('recent-deliveries');
+            
+            if (!deliveries || deliveries.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-box"></i><p>لا يوجد توصيلات حديثة</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div style="overflow-x: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>المطعم</th>
+                                <th>العنوان</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${deliveries.map(delivery => `
+                                <tr>
+                                    <td>#${delivery.orderNumber}</td>
+                                    <td>${delivery.restaurant?.name || 'غير معروف'}</td>
+                                    <td>${delivery.deliveryAddress}</td>
+                                    <td><span class="status-badge delivered">${getStatusText(delivery.status)}</span></td>
+                                    <td>${app.formatDate(delivery.createdAt)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const response = await app.makeRequest('/delivery/stats');
+                const stats = response.data;
+                
+                // Update stats
+                document.getElementById('total-deliveries').textContent = stats.totalDeliveries || 0;
+                document.getElementById('total-earnings').textContent = `${stats.totalEarnings || 0} EGP`;
+                document.getElementById('delivery-rating').textContent = stats.rating || 0;
+                document.getElementById('today-deliveries').textContent = stats.todayDeliveries || 0;
+                document.getElementById('avg-delivery-time').textContent = stats.avgDeliveryTime || 0;
+                document.getElementById('today-ratings').textContent = stats.todayRatings || 0;
+                document.getElementById('total-distance').textContent = stats.totalDistance || 0;
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'Pending': 'معلق',
+                'Confirmed': 'مؤكد',
+                'Preparing': 'جاري التحضير',
+                'Ready for Delivery': 'جاهز للتوصيل',
+                'On the Way': 'في الطريق',
+                'Delivered': 'تم التوصيل',
+                'Cancelled': 'ملغي'
+            };
+            return statusMap[status] || status;
+        }
+
+        async function toggleAvailability() {
+            try {
+                const newAvailability = !deliveryData.isAvailable;
+                
+                await app.makeRequest('/delivery/availability', 'PUT', {
+                    isAvailable: newAvailability
+                });
+                
+                // Update local data
+                deliveryData.isAvailable = newAvailability;
+                
+                // Update UI
+                updateAvailabilityStatus();
+                
+                app.showNotification(`تم ${newAvailability ? 'تفعيل' : 'إلغاء'} التوفر بنجاح`, 'success');
+                
+            } catch (error) {
+                console.error('Error toggling availability:', error);
+                app.showNotification('فشل تغيير التوفر', 'error');
+            }
+        }
+
+        function updateLocation() {
+            // In a real app, we would use the browser's geolocation API
+            app.showModal('location-modal');
+        }
+
+        async function saveLocation() {
+            try {
+                const latitude = parseFloat(document.getElementById('latitude-input').value);
+                const longitude = parseFloat(document.getElementById('longitude-input').value);
+                
+                if (isNaN(latitude) || isNaN(longitude)) {
+                    app.showNotification('يرجى إدخال إحداثيات صحيحة', 'error');
+                    return;
+                }
+                
+                await app.makeRequest('/delivery/location', 'PUT', {
+                    latitude,
+                    longitude
+                });
+                
+                app.hideModal('location-modal');
+                app.showNotification('تم تحديث الموقع بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('Error saving location:', error);
+                app.showNotification('فشل تحديث الموقع', 'error');
+            }
+        }
+
+        async function completeOrder() {
+            if (!currentOrder) return;
+            
+            if (!confirm('هل أنت متأكد من استلام هذا الطلب؟')) {
+                return;
+            }
+            
+            try {
+                await app.makeRequest(`/delivery/orders/${currentOrder._id}/complete`, 'PUT');
+                
+                app.showNotification('تم استلام الطلب بنجاح', 'success');
+                
+                // Refresh data
+                await loadCurrentOrder();
+                await loadRecentDeliveries();
+                await loadDashboardStats();
+                
+            } catch (error) {
+                console.error('Error completing order:', error);
+                app.showNotification('فشل استلام الطلب', 'error');
+            }
+        }
+
+        // Real-time updates
+        if (window.socket) {
+            window.socket.on('orderStatusUpdated', (data) => {
+                if (data.deliveryId === app.getCurrentUser()?._id) {
+                    loadCurrentOrder();
+                    loadRecentDeliveries();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

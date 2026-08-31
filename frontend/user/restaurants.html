@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المطاعم - العميل</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                FoodOrder
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">الصفحة الرئيسية</a></li>
+                <li><a href="restaurants.html" class="active">المطاعم</a></li>
+                <li><a href="orders.html">طلباتي</a></li>
+                <li><a href="profile.html">الحساب الشخصي</a></li>
+            </ul>
+            <div class="user-actions">
+                <button class="btn btn-outline" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </button>
+                <div class="user-info" id="user-info">
+                    <span>مرحبا</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Cart Dropdown -->
+    <div class="card" id="cart-dropdown" style="display: none; position: absolute; right: 20px; top: 60px; width: 350px; z-index: 1000;">
+        <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <p>سلة المشتريات فارغة</p>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 30px;">
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs">
+            <a href="index.html">الصفحة الرئيسية</a>
+            <span>المطاعم</span>
+        </div>
+
+        <h1 style="margin-bottom: 20px;">جميع المطاعم</h1>
+
+        <!-- Filters -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>التصنيف</label>
+                        <select id="category-filter">
+                            <option value="">جميع الفئات</option>
+                            <option value="Food">طعام</option>
+                            <option value="Drink">مشروبات</option>
+                            <option value="Dessert">حلويات</option>
+                            <option value="Appetizer">مقبلات</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>التقييم</label>
+                        <select id="rating-filter">
+                            <option value="">جميع التقييمات</option>
+                            <option value="5">5 نجوم</option>
+                            <option value="4">4 نجوم فأكثر</option>
+                            <option value="3">3 نجوم فأكثر</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>الحالة</label>
+                        <select id="status-filter">
+                            <option value="">جميع الحالات</option>
+                            <option value="open">مفتوح</option>
+                            <option value="closed">مغلق</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i>
+                        تطبيق الفلاتر
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Restaurants List -->
+        <div id="restaurants-list">
+            <!-- Restaurants will be loaded here -->
+            <div class="card">
+                <div class="spinner"></div>
+                <p style="text-align: center; margin-top: 10px;">جاري تحميل المطاعم...</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display: none;">
+            <!-- Pagination buttons will be added here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder</h3>
+                    <p>منصة طلب الطعام رقم 1 في المنطقة</p>
+                </div>
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul>
+                        <li><a href="index.html">الصفحة الرئيسية</a></li>
+                        <li><a href="restaurants.html">المطاعم</a></li>
+                        <li><a href="orders.html">طلباتي</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentFilters = {};
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load restaurants
+                await loadRestaurants();
+                
+                // Setup filters
+                setupFilters();
+                
+            } catch (error) {
+                console.error('Error loading restaurants:', error);
+                app.showNotification('فشل تحميل المطاعم', 'error');
+            }
+        });
+
+        async function loadRestaurants(page = 1) {
+            currentPage = page;
+            
+            const params = {
+                page,
+                limit: 10,
+                ...currentFilters
+            };
+            
+            const response = await app.loadRestaurants(params);
+            
+            displayRestaurants(response.data);
+            updatePagination(response.total, response.pages);
+        }
+
+        function displayRestaurants(restaurants) {
+            const container = document.getElementById('restaurants-list');
+            
+            if (!restaurants || restaurants.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-store"></i><p>لا يوجد مطاعم متاحة</p></div>';
+                return;
+            }
+
+            container.innerHTML = restaurants.map(restaurant => `
+                <div class="card restaurant-card" onclick="window.location.href='restaurant.html?id=${restaurant._id}'">
+                    <div class="restaurant-header">
+                        <img src="${restaurant.logo || '/assets/images/default-restaurant.png'}" alt="${restaurant.name}" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>${restaurant.name}</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${restaurant.rating || 0}</span>
+                                <span style="color: #666; margin-left: 5px;">(${restaurant.rating ? (restaurant.rating * 20) : 0} تقييم)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> ${restaurant.address}</span>
+                        <span><i class="fas fa-clock"></i> ${restaurant.deliveryTime || '30-45 دقيقة'}</span>
+                        <span><i class="fas fa-motorcycle"></i> ${restaurant.deliveryFee || 0} EGP</span>
+                        <span><i class="fas fa-tag"></i> ${restaurant.minOrder || 0} EGP حداقل</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        ${restaurant.cuisineType?.join(' • ') || 'مطعم متعدد الأطعمة'}
+                    </div>
+                    <div class="restaurant-description" style="margin-top: 10px; color: #666;">
+                        ${restaurant.description}
+                    </div>
+                    <div class="restaurant-status" style="margin-top: 15px;">
+                        <span class="badge ${restaurant.isOpen ? 'badge-success' : 'badge-danger'}">
+                            ${restaurant.isOpen ? 'مفتوح الآن' : 'مغلق'}
+                        </span>
+                        <span class="badge ${restaurant.isApproved ? 'badge-success' : 'badge-warning'}" style="margin-left: 10px;">
+                            ${restaurant.isApproved ? 'موثق' : 'في انتظار الموافقة'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePagination(total, pages) {
+            const pagination = document.getElementById('pagination');
+            
+            if (total <= 10) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pagination.innerHTML = '';
+            
+            // Previous button
+            if (currentPage > 1) {
+                pagination.innerHTML += `
+                    <button onclick="loadRestaurants(${currentPage - 1})" class="btn">
+                        <i class="fas fa-chevron-right"></i>
+                        السابق
+                    </button>
+                `;
+            }
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(pages, currentPage + 2);
+            
+            if (startPage > 1) {
+                pagination.innerHTML += `<button onclick="loadRestaurants(1)" class="btn">1</button>`;
+                if (startPage > 2) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pagination.innerHTML += `
+                    <button onclick="loadRestaurants(${i})" class="btn ${i === currentPage ? 'active' : ''}">${i}</button>
+                `;
+            }
+            
+            if (endPage < pages) {
+                if (endPage < pages - 1) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+                pagination.innerHTML += `<button onclick="loadRestaurants(${pages})" class="btn">${pages}</button>`;
+            }
+            
+            // Next button
+            if (currentPage < pages) {
+                pagination.innerHTML += `
+                    <button onclick="loadRestaurants(${currentPage + 1})" class="btn">
+                        التالي
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+        }
+
+        function setupFilters() {
+            // Category filter
+            document.getElementById('category-filter').addEventListener('change', (e) => {
+                currentFilters.cuisine = e.target.value;
+            });
+            
+            // Rating filter
+            document.getElementById('rating-filter').addEventListener('change', (e) => {
+                currentFilters.rating = e.target.value;
+            });
+            
+            // Status filter
+            document.getElementById('status-filter').addEventListener('change', (e) => {
+                currentFilters.isOpen = e.target.value === 'open' ? true : e.target.value === 'closed' ? false : undefined;
+            });
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            loadRestaurants();
+        }
+
+        // URL parameters for search
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchQuery = urlParams.get('search');
+        
+        if (searchQuery) {
+            currentFilters.search = searchQuery;
+            document.getElementById('search-input').value = searchQuery;
+            loadRestaurants();
+        }
+    </script>
+</body>
+</html>

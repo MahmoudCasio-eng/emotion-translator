@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب - FoodOrder</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" style="max-width: 600px; margin-top: 30px; margin-bottom: 50px;">
+        <!-- Logo -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <i class="fas fa-utensils" style="font-size: 80px; color: var(--primary-color); margin-bottom: 20px;"></i>
+            <h1>FoodOrder</h1>
+            <p style="color: #666;">انشئ حسابك الآن!</p>
+        </div>
+
+        <!-- Register Form -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">إنشاء حساب جديد</h3>
+            </div>
+            <div class="card-body">
+                <form id="register-form">
+                    <!-- Role Selection -->
+                    <div class="form-group" id="role-selection" style="margin-bottom: 20px;">
+                        <label>اختر دورك <span style="color: var(--danger-color);">*</span></label>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                                <input type="radio" name="role" value="user" checked>
+                                <span><i class="fas fa-user"></i> عميل</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                                <input type="radio" name="role" value="restaurant">
+                                <span><i class="fas fa-utensils"></i> مطعم</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                                <input type="radio" name="role" value="delivery">
+                                <span><i class="fas fa-motorcycle"></i> مندوب توصيل</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; border: 1px solid #ddd; border-radius: var(--border-radius);">
+                                <input type="radio" name="role" value="admin">
+                                <span><i class="fas fa-cogs"></i> مسؤول</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-username">اسم المستخدم <span style="color: var(--danger-color);">*</span></label>
+                        <input type="text" id="register-username" placeholder="ادخل اسم المستخدم" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-email">البريد الإلكتروني <span style="color: var(--danger-color);">*</span></label>
+                        <input type="email" id="register-email" placeholder="example@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-password">كلمة المرور <span style="color: var(--danger-color);">*</span></label>
+                        <div style="position: relative;">
+                            <input type="password" id="register-password" placeholder="ادخل كلمة المرور" required>
+                            <i class="fas fa-eye" id="toggle-password" 
+                               onclick="togglePasswordVisibility()" 
+                               style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666;"></i>
+                        </div>
+                        <p style="color: #666; font-size: 14px; margin-top: 5px;">
+                            يجب أن تكون كلمة المرور على الأقل 6 أحرف
+                        </p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-confirm-password">تأكيد كلمة المرور <span style="color: var(--danger-color);">*</span></label>
+                        <input type="password" id="register-confirm-password" placeholder="أكد كلمة المرور" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-phone">رقم الهاتف <span style="color: var(--danger-color);">*</span></label>
+                        <input type="tel" id="register-phone" placeholder="01012345678" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-address">العنوان <span style="color: var(--danger-color);">*</span></label>
+                        <textarea id="register-address" placeholder="ادخل عنوانك الكامل" rows="3" required></textarea>
+                    </div>
+                    
+                    <!-- Restaurant-specific fields (hidden by default) -->
+                    <div id="restaurant-fields" style="display: none;">
+                        <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">معلومات المطعم</h4>
+                        
+                        <div class="form-group">
+                            <label for="restaurant-name">اسم المطعم <span style="color: var(--danger-color);">*</span></label>
+                            <input type="text" id="restaurant-name" placeholder="ادخل اسم المطعم">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="restaurant-description">وصف المطعم</label>
+                            <textarea id="restaurant-description" placeholder="ادخل وصفًا لمطعمك" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="restaurant-cuisine">نوع المطبخ</label>
+                            <select id="restaurant-cuisine" multiple>
+                                <option value="Arabic">عربي</option>
+                                <option value="Italian">إيطالي</option>
+                                <option value="Chinese">صيني</option>
+                                <option value="Indian">هندي</option>
+                                <option value="Turkish">تركي</option>
+                                <option value="Fast Food">وجبات سريعة</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery-specific fields (hidden by default) -->
+                    <div id="delivery-fields" style="display: none;">
+                        <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">معلومات مندوب التوصيل</h4>
+                        
+                        <div class="form-group">
+                            <label for="delivery-vehicle">نوع المركبة <span style="color: var(--danger-color);">*</span></label>
+                            <select id="delivery-vehicle" required>
+                                <option value="">اختر نوع المركبة</option>
+                                <option value="Bicycle">دراجة</option>
+                                <option value="Motorcycle">دراجة نارية</option>
+                                <option value="Car">سيارة</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="delivery-license">رقم لوحة المركبة <span style="color: var(--danger-color);">*</span></label>
+                            <input type="text" id="delivery-license" placeholder="ادخل رقم لوحة المركبة" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="delivery-documents">وثائق التوثيق</label>
+                            <input type="file" id="delivery-documents" multiple>
+                            <p style="color: #666; font-size: 14px; margin-top: 5px;">
+                                قم برفع صور من بطاقة الهوية ورخصة القيادة
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="agree-terms" required>
+                            أوافق على <a href="#" style="color: var(--primary-color);">الشروط والأحكام</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-user-plus"></i>
+                        إنشاء الحساب
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer" style="text-align: center;">
+                <p style="margin-bottom: 15px;">هل لديك حساب بالفعل؟</p>
+                <button class="btn btn-outline btn-block" onclick="window.location.href='login.html'">
+                    <i class="fas fa-sign-in-alt"></i>
+                    تسجيل الدخول
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is already logged in
+            if (app.getCurrentUser()) {
+                app.redirectToDashboard();
+            }
+            
+            // Check for role parameter in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role');
+            
+            if (role) {
+                const radio = document.querySelector(`input[name="role"][value="${role}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    updateFormFields(role);
+                }
+            }
+            
+            // Role change listeners
+            document.querySelectorAll('input[name="role"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    updateFormFields(radio.value);
+                });
+            });
+            
+            // Form submission
+            document.getElementById('register-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                try {
+                    await register();
+                } catch (error) {
+                    console.error('Registration error:', error);
+                }
+            });
+        });
+
+        function updateFormFields(role) {
+            // Hide all role-specific fields
+            document.getElementById('restaurant-fields').style.display = 'none';
+            document.getElementById('delivery-fields').style.display = 'none';
+            
+            // Show fields based on role
+            if (role === 'restaurant') {
+                document.getElementById('restaurant-fields').style.display = 'block';
+            } else if (role === 'delivery') {
+                document.getElementById('delivery-fields').style.display = 'block';
+            }
+        }
+
+        async function register() {
+            // Get common fields
+            const username = document.getElementById('register-username').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const phone = document.getElementById('register-phone').value.trim();
+            const address = document.getElementById('register-address').value.trim();
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const agreeTerms = document.getElementById('agree-terms').checked;
+            
+            // Validate common fields
+            if (!username || !email || !password || !confirmPassword || !phone || !address || !role || !agreeTerms) {
+                app.showNotification('يرجى ملء جميع الحقول المطلوبة وموافقة على الشروط', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                app.showNotification('كلمة المرور وتأكيد كلمة المرور غير متطابقين', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                app.showNotification('يجب أن تكون كلمة المرور على الأقل 6 أحرف', 'error');
+                return;
+            }
+            
+            // Get role-specific fields
+            const userData = {
+                username,
+                email,
+                password,
+                phone,
+                address,
+                role
+            };
+            
+            // Add restaurant-specific fields
+            if (role === 'restaurant') {
+                const restaurantName = document.getElementById('restaurant-name').value.trim();
+                const restaurantDescription = document.getElementById('restaurant-description').value.trim();
+                const cuisineSelect = document.getElementById('restaurant-cuisine');
+                const cuisineType = Array.from(cuisineSelect.selectedOptions).map(option => option.value);
+                
+                if (!restaurantName) {
+                    app.showNotification('يرجى إدخال اسم المطعم', 'error');
+                    return;
+                }
+                
+                userData.restaurant = {
+                    name: restaurantName,
+                    description: restaurantDescription,
+                    cuisineType
+                };
+            }
+            
+            // Add delivery-specific fields
+            if (role === 'delivery') {
+                const vehicle = document.getElementById('delivery-vehicle').value;
+                const license = document.getElementById('delivery-license').value.trim();
+                
+                if (!vehicle || !license) {
+                    app.showNotification('يرجى ملء جميع حقول مندوب التوصيل', 'error');
+                    return;
+                }
+                
+                userData.delivery = {
+                    vehicleType: vehicle,
+                    licensePlate: license
+                };
+            }
+            
+            try {
+                // Show loading
+                const submitBtn = document.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<div class="spinner" style="display: inline-block; width: 20px; height: 20px; border-width: 2px;"></div> جاري إنشاء الحساب...';
+                submitBtn.disabled = true;
+                
+                // Register user
+                await app.registerUser(userData);
+                
+                // Reset button
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> إنشاء الحساب';
+                submitBtn.disabled = false;
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                app.showNotification('فشل إنشاء الحساب: ' + error.message, 'error');
+                
+                // Reset button
+                const submitBtn = document.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> إنشاء الحساب';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('register-password');
+            const toggleIcon = document.getElementById('toggle-password');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+    </script>
+</body>
+</html>

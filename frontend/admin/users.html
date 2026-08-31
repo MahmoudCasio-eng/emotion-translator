@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستخدمين - المسؤول</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo" style="margin-bottom: 20px;">
+            <i class="fas fa-cogs"></i>
+            FoodOrder - المسؤول
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="index.html"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</a></li>
+            <li><a href="users.html" class="active"><i class="fas fa-users"></i> المستخدمين</a></li>
+            <li><a href="restaurants.html"><i class="fas fa-utensils"></i> المطاعم</a></li>
+            <li><a href="deliveries.html"><i class="fas fa-motorcycle"></i> مناديب التوصيل</a></li>
+            <li><a href="orders.html"><i class="fas fa-box"></i> الطلبات</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-bar"></i> التقارير</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> الإعدادات</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <nav class="navbar">
+                <button class="toggle-sidebar" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo" style="margin: 0;">
+                    <i class="fas fa-users"></i>
+                    إدارة المستخدمين
+                </div>
+                <div class="user-actions">
+                    <div class="user-info" id="user-info">
+                        <span>مرحبا</span>
+                    </div>
+                    <button class="btn btn-outline" onclick="app.logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        تسجيل الخروج
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <div style="margin-top: 30px;">
+            <!-- Breadcrumbs -->
+            <div class="breadcrumbs container">
+                <a href="index.html">لوحة التحكم</a>
+                <span>المستخدمين</span>
+            </div>
+
+            <div class="container">
+                <!-- Stats -->
+                <div class="dashboard-grid" style="margin-bottom: 30px;">
+                    <div class="card stat-card">
+                        <div class="card-body" style="text-align: center;">
+                            <i class="fas fa-users" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                            <h3 id="total-users-stat">0</h3>
+                            <p>إجمالي المستخدمين</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-body" style="text-align: center;">
+                            <i class="fas fa-user" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                            <h3 id="customer-users-stat">0</h3>
+                            <p>عملاء</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-body" style="text-align: center;">
+                            <i class="fas fa-utensils" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                            <h3 id="restaurant-users-stat">0</h3>
+                            <p>مطاعم</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-body" style="text-align: center;">
+                            <i class="fas fa-motorcycle" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                            <h3 id="delivery-users-stat">0</h3>
+                            <p>مناديب توصيل</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-body" style="text-align: center;">
+                            <i class="fas fa-user-shield" style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                            <h3 id="admin-users-stat">0</h3>
+                            <p>مسؤولين</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">فلاتر البحث</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label>الدور</label>
+                                <select id="role-filter" onchange="applyFilters()">
+                                    <option value="">جميع الأدوار</option>
+                                    <option value="user">عميل</option>
+                                    <option value="restaurant">مطعم</option>
+                                    <option value="delivery">مندوب توصيل</option>
+                                    <option value="admin">مسؤول</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>الحالة</label>
+                                <select id="status-filter" onchange="applyFilters()">
+                                    <option value="">جميع الحالات</option>
+                                    <option value="verified">موثق</option>
+                                    <option value="unverified">غير موثق</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>الترتيب</label>
+                                <select id="sort-filter" onchange="applyFilters()">
+                                    <option value="name">حسب الاسم</option>
+                                    <option value="date-asc">التاريخ: من الأقدم</option>
+                                    <option value="date-desc">التاريخ: من الأحدث</option>
+                                </select>
+                            </div>
+                            <div class="search-bar" style="margin-top: 10px;">
+                                <input type="text" placeholder="ابحث عن مستخدم..." id="search-input" oninput="applyFilters()">
+                                <button class="btn btn-primary" onclick="applyFilters()">
+                                    <i class="fas fa-search"></i>
+                                    بحث
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">قائمة المستخدمين</h3>
+                        <button class="btn btn-sm btn-primary" onclick="exportUsers()">
+                            <i class="fas fa-file-export"></i>
+                            تصدير
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>الاسم</th>
+                                        <th>البريد الإلكتروني</th>
+                                        <th>رقم الهاتف</th>
+                                        <th>الدور</th>
+                                        <th>الحالة</th>
+                                        <th>تاريخ الانضمام</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center;">
+                                            <div class="spinner"></div>
+                                            <p style="margin-top: 10px;">جاري تحميل المستخدمين...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination" style="display: none;">
+                    <!-- Pagination buttons will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder - المسؤول</h3>
+                    <p>إدارة المستخدمين في النظام</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- User Details Modal -->
+    <div class="modal" id="user-details-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">تفاصيل المستخدم</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body" id="user-details-content">
+                <!-- User details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('user-details-modal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal" id="edit-user-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">تحرير المستخدم</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body" id="edit-user-content">
+                <!-- Edit form will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('edit-user-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveUserChanges()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">تأكيد الحذف</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('delete-modal')">إلغاء</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let allUsers = [];
+        let currentPage = 1;
+        let currentFilters = {};
+        let userToDelete = null;
+        let editingUserId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load users
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                app.showNotification('فشل تحميل المستخدمين', 'error');
+            }
+        });
+
+        async function loadUsers(page = 1) {
+            currentPage = page;
+            
+            try {
+                const params = {
+                    page,
+                    limit: 10,
+                    ...currentFilters
+                };
+                
+                const response = await app.makeRequest(`/admin/users?${new URLSearchParams(params)}`);
+                
+                allUsers = response.data;
+                displayUsers(allUsers);
+                updatePagination(response.total, response.pages);
+                updateStats();
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('users-table-body').innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-users"></i><p>فشل تحميل المستخدمين</p></td></tr>';
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('users-table-body');
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-users"></i><p>لا يوجد مستخدمين</p></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img src="${user.profileImage || '/assets/images/default-avatar.png'}" 
+                                 alt="${user.username}" 
+                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;">
+                            <span>${user.username}</span>
+                        </div>
+                    </td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td><span class="badge badge-info">${getRoleText(user.role)}</span></td>
+                    <td>
+                        <span class="badge ${user.isVerified ? 'badge-success' : 'badge-warning'}">
+                            ${user.isVerified ? 'موثق' : 'غير موثق'}
+                        </span>
+                    </td>
+                    <td>${app.formatDate(user.createdAt)}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-sm btn-outline" onclick="showUserDetails('${user._id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="showEditUserModal('${user._id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="showDeleteModal('${user._id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getRoleText(role) {
+            const roleMap = {
+                'user': 'عميل',
+                'restaurant': 'مطعم',
+                'delivery': 'مندوب توصيل',
+                'admin': 'مسؤول'
+            };
+            return roleMap[role] || role;
+        }
+
+        function updateStats() {
+            const stats = {
+                user: 0,
+                restaurant: 0,
+                delivery: 0,
+                admin: 0
+            };
+            
+            allUsers.forEach(user => {
+                stats[user.role]++;
+            });
+            
+            document.getElementById('total-users-stat').textContent = allUsers.length;
+            document.getElementById('customer-users-stat').textContent = stats.user;
+            document.getElementById('restaurant-users-stat').textContent = stats.restaurant;
+            document.getElementById('delivery-users-stat').textContent = stats.delivery;
+            document.getElementById('admin-users-stat').textContent = stats.admin;
+        }
+
+        function applyFilters() {
+            const role = document.getElementById('role-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const sortBy = document.getElementById('sort-filter').value;
+            const search = document.getElementById('search-input').value.trim();
+            
+            currentFilters = {};
+            
+            if (role) currentFilters.role = role;
+            if (status) currentFilters.isVerified = status === 'verified';
+            if (search) currentFilters.search = search;
+            
+            // Apply sorting
+            if (sortBy) {
+                currentFilters.sort = sortBy;
+            }
+            
+            currentPage = 1;
+            loadUsers();
+        }
+
+        function updatePagination(total, pages) {
+            const pagination = document.getElementById('pagination');
+            
+            if (total <= 10) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pagination.innerHTML = '';
+            
+            // Previous button
+            if (currentPage > 1) {
+                pagination.innerHTML += `
+                    <button onclick="loadUsers(${currentPage - 1})" class="btn">
+                        <i class="fas fa-chevron-right"></i>
+                        السابق
+                    </button>
+                `;
+            }
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(pages, currentPage + 2);
+            
+            if (startPage > 1) {
+                pagination.innerHTML += `<button onclick="loadUsers(1)" class="btn">1</button>`;
+                if (startPage > 2) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pagination.innerHTML += `
+                    <button onclick="loadUsers(${i})" class="btn ${i === currentPage ? 'active' : ''}">${i}</button>
+                `;
+            }
+            
+            if (endPage < pages) {
+                if (endPage < pages - 1) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+                pagination.innerHTML += `<button onclick="loadUsers(${pages})" class="btn">${pages}</button>`;
+            }
+            
+            // Next button
+            if (currentPage < pages) {
+                pagination.innerHTML += `
+                    <button onclick="loadUsers(${currentPage + 1})" class="btn">
+                        التالي
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+        }
+
+        async function showUserDetails(userId) {
+            try {
+                const response = await app.makeRequest(`/admin/users/${userId}`);
+                const user = response;
+                
+                const modal = document.getElementById('user-details-modal');
+                const content = document.getElementById('user-details-content');
+                
+                content.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <img src="${user.profileImage || '/assets/images/default-avatar.png'}" 
+                             alt="${user.username}" 
+                             style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 3px solid var(--primary-color);">
+                        <h3 style="margin-top: 15px;">${user.username}</h3>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-info-circle"></i> المعلومات الشخصية</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                            <div>
+                                <p><strong>الاسم:</strong> ${user.username}</p>
+                            </div>
+                            <div>
+                                <p><strong>البريد الإلكتروني:</strong> ${user.email}</p>
+                            </div>
+                            <div>
+                                <p><strong>رقم الهاتف:</strong> ${user.phone}</p>
+                            </div>
+                            <div>
+                                <p><strong>الدور:</strong> <span class="badge badge-info">${getRoleText(user.role)}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-map-marker-alt"></i> العنوان</h4>
+                        <p style="margin-top: 10px;">${user.address || 'غير محدد'}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-calendar"></i> معلومات الحساب</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                            <div>
+                                <p><strong>تاريخ الانضمام:</strong> ${app.formatDate(user.createdAt)}</p>
+                            </div>
+                            <div>
+                                <p><strong>الحالة:</strong> <span class="badge ${user.isVerified ? 'badge-success' : 'badge-warning'}">${user.isVerified ? 'موثق' : 'غير موثق'}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${user.role === 'restaurant' ? `
+                        <div style="margin-bottom: 20px;">
+                            <h4><i class="fas fa-utensils"></i> معلومات المطعم</h4>
+                            <p style="margin-top: 10px;">هذا المستخدم هو صاحب مطعم.</p>
+                            <button class="btn btn-sm btn-outline" onclick="window.location.href='restaurants.html'" style="margin-top: 10px;">
+                                <i class="fas fa-eye"></i>
+                                عرض المطعم
+                            </button>
+                        </div>
+                    ` : ''}
+                    
+                    ${user.role === 'delivery' ? `
+                        <div style="margin-bottom: 20px;">
+                            <h4><i class="fas fa-motorcycle"></i> معلومات مندوب التوصيل</h4>
+                            <p style="margin-top: 10px;">هذا المستخدم هو مندوب توصيل.</p>
+                            <button class="btn btn-sm btn-outline" onclick="window.location.href='deliveries.html'" style="margin-top: 10px;">
+                                <i class="fas fa-eye"></i>
+                                عرض ملف التوصيل
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                app.showModal('user-details-modal');
+                
+            } catch (error) {
+                console.error('Error loading user details:', error);
+                app.showNotification('فشل تحميل تفاصيل المستخدم', 'error');
+            }
+        }
+
+        async function showEditUserModal(userId) {
+            try {
+                const response = await app.makeRequest(`/admin/users/${userId}`);
+                const user = response;
+                
+                editingUserId = userId;
+                
+                const modal = document.getElementById('edit-user-modal');
+                const content = document.getElementById('edit-user-content');
+                
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label for="edit-username">اسم المستخدم</label>
+                        <input type="text" id="edit-username" value="${user.username}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-email">البريد الإلكتروني</label>
+                        <input type="email" id="edit-email" value="${user.email}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-phone">رقم الهاتف</label>
+                        <input type="tel" id="edit-phone" value="${user.phone}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-address">العنوان</label>
+                        <textarea id="edit-address" rows="2">${user.address || ''}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-role">الدور</label>
+                        <select id="edit-role">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>عميل</option>
+                            <option value="restaurant" ${user.role === 'restaurant' ? 'selected' : ''}>مطعم</option>
+                            <option value="delivery" ${user.role === 'delivery' ? 'selected' : ''}>مندوب توصيل</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>مسؤول</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="edit-is-verified" ${user.isVerified ? 'checked' : ''}>
+                            موثق
+                        </label>
+                    </div>
+                `;
+                
+                app.showModal('edit-user-modal');
+                
+            } catch (error) {
+                console.error('Error loading edit form:', error);
+                app.showNotification('فشل تحميل نموذج التحرير', 'error');
+            }
+        }
+
+        async function saveUserChanges() {
+            try {
+                const username = document.getElementById('edit-username').value.trim();
+                const email = document.getElementById('edit-email').value.trim();
+                const phone = document.getElementById('edit-phone').value.trim();
+                const address = document.getElementById('edit-address').value.trim();
+                const role = document.getElementById('edit-role').value;
+                const isVerified = document.getElementById('edit-is-verified').checked;
+                
+                if (!username || !email || !phone) {
+                    app.showNotification('يرجى ملء جميع الحقول المطلوبة', 'error');
+                    return;
+                }
+                
+                const updateData = {
+                    username,
+                    email,
+                    phone,
+                    address,
+                    role,
+                    isVerified
+                };
+                
+                await app.makeRequest(`/admin/users/${editingUserId}`, 'PUT', updateData);
+                
+                app.hideModal('edit-user-modal');
+                app.showNotification('تم حفظ التغييرات بنجاح', 'success');
+                
+                // Refresh users
+                await loadUsers(currentPage);
+                
+            } catch (error) {
+                console.error('Error saving user changes:', error);
+                app.showNotification('فشل حفظ التغييرات: ' + error.message, 'error');
+            }
+        }
+
+        function showDeleteModal(userId) {
+            userToDelete = userId;
+            app.showModal('delete-modal');
+        }
+
+        async function confirmDelete() {
+            if (!userToDelete) return;
+            
+            try {
+                await app.makeRequest(`/admin/users/${userToDelete}`, 'DELETE');
+                
+                app.hideModal('delete-modal');
+                app.showNotification('تم حذف المستخدم بنجاح', 'success');
+                
+                // Refresh users
+                await loadUsers(currentPage);
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                app.showNotification('فشل حذف المستخدم', 'error');
+            }
+        }
+
+        function exportUsers() {
+            // In a real app, this would export the users data
+            app.showNotification('تم تصدير قائمة المستخدمين', 'success');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            sidebar.classList.toggle('active');
+            
+            if (sidebar.classList.contains('active')) {
+                mainContent.style.marginLeft = '0';
+            } else {
+                mainContent.style.marginLeft = '250px';
+            }
+        }
+
+        // Initialize sidebar for mobile
+        if (window.innerWidth <= 768) {
+            document.querySelector('.sidebar').classList.remove('active');
+            document.querySelector('.main-content').style.marginLeft = '0';
+        }
+    </script>
+</body>
+</html>

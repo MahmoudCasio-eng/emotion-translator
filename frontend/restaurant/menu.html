@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القائمة - المطعم</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                FoodOrder - المطعم
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">لوحة التحكم</a></li>
+                <li><a href="menu.html" class="active">القائمة</a></li>
+                <li><a href="orders.html">الطلبات</a></li>
+                <li><a href="profile.html">ملفي الشخصي</a></li>
+            </ul>
+            <div class="user-actions">
+                <div class="user-info" id="user-info">
+                    <span>مرحبا</span>
+                </div>
+                <button class="btn btn-outline" onclick="app.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container" style="margin-top: 30px;">
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs">
+            <a href="index.html">لوحة التحكم</a>
+            <span>القائمة</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>قائمة الطعام</h1>
+            <button class="btn btn-primary" onclick="window.location.href='add-product.html'">
+                <i class="fas fa-plus"></i>
+                إضافة طبق جديد
+            </button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body">
+                <h3 style="margin-bottom: 15px;">الأقسام</h3>
+                <div class="category-tabs" id="category-tabs">
+                    <button class="category-tab active" data-category="all" onclick="filterProducts('all')">الكل</button>
+                    <button class="category-tab" data-category="Food" onclick="filterProducts('Food')">طعام</button>
+                    <button class="category-tab" data-category="Drink" onclick="filterProducts('Drink')">مشروبات</button>
+                    <button class="category-tab" data-category="Dessert" onclick="filterProducts('Dessert')">حلويات</button>
+                    <button class="category-tab" data-category="Appetizer" onclick="filterProducts('Appetizer')">مقبلات</button>
+                    <button class="category-tab" data-category="Salad" onclick="filterProducts('Salad')">سلطات</button>
+                    <button class="category-tab" data-category="Soup" onclick="filterProducts('Soup')">شوربات</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body">
+                <div class="search-bar">
+                    <input type="text" placeholder="ابحث في القائمة..." id="product-search" oninput="searchProducts()">
+                    <button class="btn btn-secondary" onclick="searchProducts()">
+                        <i class="fas fa-search"></i>
+                        بحث
+                    </button>
+                </div>
+                <div class="filters" style="margin-top: 15px;">
+                    <div class="filter-group">
+                        <label>الحالة</label>
+                        <select id="availability-filter" onchange="filterProducts()">
+                            <option value="all">جميع الحالات</option>
+                            <option value="available">متاح</option>
+                            <option value="unavailable">غير متاح</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>الترتيب</label>
+                        <select id="sort-filter" onchange="filterProducts()">
+                            <option value="name">حسب الاسم</option>
+                            <option value="price-asc">السعر: من الأقل إلى الأعلى</option>
+                            <option value="price-desc">السعر: من الأعلى إلى الأقل</option>
+                            <option value="rating">حسب التقييم</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products List -->
+        <div id="products-list">
+            <!-- Products will be loaded here -->
+            <div class="card">
+                <div class="spinner"></div>
+                <p style="text-align: center; margin-top: 10px;">جاري تحميل الأطباق...</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display: none;">
+            <!-- Pagination buttons will be added here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder - المطعم</h3>
+                    <p>ادارة قائمة مطعمك بسهولة</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">تأكيد الحذف</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من حذف هذا الطبق؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('delete-modal')">إلغاء</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let allProducts = [];
+        let currentCategory = 'all';
+        let currentPage = 1;
+        let productToDelete = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load products
+                await loadProducts();
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                app.showNotification('فشل تحميل الأطباق', 'error');
+            }
+        });
+
+        async function loadProducts() {
+            try {
+                const response = await app.makeRequest('/restaurant/products');
+                allProducts = response.data;
+                
+                displayProducts(allProducts);
+                updatePagination(allProducts.length);
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('products-list').innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><p>فشل تحميل الأطباق</p></div>';
+            }
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('products-list');
+            
+            if (!products || products.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><p>لا يوجد أطباق</p></div>';
+                return;
+            }
+            
+            // Group products by category if showing all
+            if (currentCategory === 'all') {
+                const categories = {};
+                products.forEach(product => {
+                    if (!categories[product.category]) {
+                        categories[product.category] = [];
+                    }
+                    categories[product.category].push(product);
+                });
+                
+                container.innerHTML = Object.keys(categories).map(category => `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color);">${category}</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                            ${categories[category].map(product => createProductCard(product)).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                // Show only selected category
+                container.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                        ${products.map(product => createProductCard(product)).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function createProductCard(product) {
+            return `
+                <div class="card product-card">
+                    <div style="position: relative;">
+                        <img src="${product.images[0] || '/assets/images/default-food.png'}" 
+                             alt="${product.name}" 
+                             class="product-image">
+                        <span class="badge ${product.isAvailable ? 'badge-success' : 'badge-danger'}" 
+                              style="position: absolute; top: 10px; left: 10px;">
+                            ${product.isAvailable ? 'متاح' : 'غير متاح'}
+                        </span>
+                    </div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p style="font-size: 14px; color: #666; margin-bottom: 10px;">${product.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span class="product-price">${app.formatCurrency(product.price)}</span>
+                            <span class="badge badge-info">${product.category}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>${product.rating || 0}</span>
+                            </div>
+                            <span style="font-size: 14px; color: #666;">
+                                ${product.preparationTime || 15} دقيقة
+                            </span>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-sm btn-outline" onclick="window.location.href='edit-product.html?id=${product._id}'">
+                                <i class="fas fa-edit"></i>
+                                تحرير
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="showDeleteModal('${product._id}')">
+                                <i class="fas fa-trash"></i>
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterProducts(category = null) {
+            currentCategory = category || currentCategory;
+            
+            // Update active tab
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${currentCategory}"]`).classList.add('active');
+            
+            // Apply filters
+            let filteredProducts = [...allProducts];
+            
+            // Filter by category
+            if (currentCategory !== 'all') {
+                filteredProducts = filteredProducts.filter(p => p.category === currentCategory);
+            }
+            
+            // Filter by availability
+            const availability = document.getElementById('availability-filter').value;
+            if (availability !== 'all') {
+                filteredProducts = filteredProducts.filter(p => 
+                    availability === 'available' ? p.isAvailable : !p.isAvailable
+                );
+            }
+            
+            // Sort products
+            const sortBy = document.getElementById('sort-filter').value;
+            switch (sortBy) {
+                case 'name':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                    break;
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+                    break;
+            }
+            
+            displayProducts(filteredProducts);
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('product-search').value.toLowerCase();
+            
+            if (!query) {
+                filterProducts();
+                return;
+            }
+            
+            let filteredProducts = [...allProducts];
+            
+            // Filter by search query
+            filteredProducts = filteredProducts.filter(p => 
+                p.name.toLowerCase().includes(query) ||
+                p.description.toLowerCase().includes(query) ||
+                p.ingredients.some(i => i.toLowerCase().includes(query))
+            );
+            
+            displayProducts(filteredProducts);
+        }
+
+        function showDeleteModal(productId) {
+            productToDelete = productId;
+            app.showModal('delete-modal');
+        }
+
+        async function confirmDelete() {
+            if (!productToDelete) return;
+            
+            try {
+                await app.makeRequest(`/restaurant/products/${productToDelete}`, 'DELETE');
+                
+                app.hideModal('delete-modal');
+                app.showNotification('تم حذف الطبق بنجاح', 'success');
+                
+                // Refresh products
+                await loadProducts();
+                
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                app.showNotification('فشل حذف الطبق', 'error');
+            }
+        }
+
+        function updatePagination(total) {
+            const pagination = document.getElementById('pagination');
+            
+            if (total <= 10) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pagination.innerHTML = '';
+            
+            const pages = Math.ceil(total / 10);
+            
+            // Previous button
+            if (currentPage > 1) {
+                pagination.innerHTML += `
+                    <button onclick="loadProducts(${currentPage - 1})" class="btn">
+                        <i class="fas fa-chevron-right"></i>
+                        السابق
+                    </button>
+                `;
+            }
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(pages, currentPage + 2);
+            
+            if (startPage > 1) {
+                pagination.innerHTML += `<button onclick="loadProducts(1)" class="btn">1</button>`;
+                if (startPage > 2) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pagination.innerHTML += `
+                    <button onclick="loadProducts(${i})" class="btn ${i === currentPage ? 'active' : ''}">${i}</button>
+                `;
+            }
+            
+            if (endPage < pages) {
+                if (endPage < pages - 1) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+                pagination.innerHTML += `<button onclick="loadProducts(${pages})" class="btn">${pages}</button>`;
+            }
+            
+            // Next button
+            if (currentPage < pages) {
+                pagination.innerHTML += `
+                    <button onclick="loadProducts(${currentPage + 1})" class="btn">
+                        التالي
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

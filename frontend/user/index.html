@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة الرئيسية - العميل</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                FoodOrder
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">الصفحة الرئيسية</a></li>
+                <li><a href="restaurants.html">المطاعم</a></li>
+                <li><a href="orders.html">طلباتي</a></li>
+                <li><a href="profile.html">الحساب الشخصي</a></li>
+            </ul>
+            <div class="user-actions">
+                <button class="btn btn-outline" id="cart-toggle">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </button>
+                <div class="user-info" id="user-info">
+                    <span>مرحبا</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Cart Dropdown -->
+    <div class="card" id="cart-dropdown" style="display: none; position: absolute; right: 20px; top: 60px; width: 350px; z-index: 1000;">
+        <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <p>سلة المشتريات فارغة</p>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>اطلب طعامك المفضل الآن</h1>
+            <p>اختر من أفضل المطاعم في منطقتك واستمتع بتوصيل سريع</p>
+            <div class="search-bar">
+                <input type="text" placeholder="ابحث عن مطعم أو طبق..." id="search-input">
+                <button class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    بحث
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="container">
+        <h2 class="section-title">الأقسام</h2>
+        <div class="category-tabs">
+            <button class="category-tab active" data-category="all">الكل</button>
+            <button class="category-tab" data-category="food">طعام</button>
+            <button class="category-tab" data-category="drink">مشروبات</button>
+            <button class="category-tab" data-category="dessert">حلويات</button>
+            <button class="category-tab" data-category="appetizer">مقبلات</button>
+            <button class="category-tab" data-category="salad">سلطات</button>
+        </div>
+    </section>
+
+    <!-- Featured Restaurants -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">المطاعم المميزة</h2>
+            <div class="dashboard-grid" id="featured-restaurants">
+                <!-- Restaurants will be loaded here -->
+                <div class="card restaurant-card">
+                    <div class="spinner"></div>
+                    <p style="text-align: center; margin-top: 10px;">جاري تحميل المطاعم...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Products -->
+    <section class="section" style="background-color: #f9f9f9;">
+        <div class="container">
+            <h2 class="section-title">الأطباق الشعبية</h2>
+            <div class="dashboard-grid" id="popular-products">
+                <!-- Products will be loaded here -->
+                <div class="card">
+                    <div class="spinner"></div>
+                    <p style="text-align: center; margin-top: 10px;">جاري تحميل الأطباق...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">كيف تعمل المنصة</h2>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-search" style="font-size: 48px; color: var(--primary-color); margin-bottom: 15px;"></i>
+                        <h3>ابحث عن مطعم</h3>
+                        <p>اختر من قائمة واسعة من المطاعم المتاحة في منطقتك</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-shopping-cart" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 15px;"></i>
+                        <h3>اطلب طعامك</h3>
+                        <p>اختر الأطباق المفضلة لديك وأضفها إلى سلة المشتريات</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-motorcycle" style="font-size: 48px; color: var(--primary-color); margin-bottom: 15px;"></i>
+                        <h3>استلم طلبك</h3>
+                        <p>سيتم توصيل طلبك إلى باب منزلك في أسرع وقت</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder</h3>
+                    <p>منصة طلب الطعام رقم 1 في المنطقة. نقدم أفضل تجربة لطلب الطعام عبر الإنترنت.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul>
+                        <li><a href="index.html">الصفحة الرئيسية</a></li>
+                        <li><a href="restaurants.html">المطاعم</a></li>
+                        <li><a href="orders.html">طلباتي</a></li>
+                        <li><a href="profile.html">الحساب الشخصي</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>اتصل بنا</h3>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +20 123 456 7890</li>
+                        <li><i class="fas fa-envelope"></i> support@foodorder.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> القاهرة، مصر</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load featured restaurants
+                const restaurants = await app.loadRestaurants({ limit: 6 });
+                displayRestaurants(restaurants);
+                
+                // Load popular products
+                const products = await loadPopularProducts();
+                displayProducts(products);
+                
+                // Setup category filters
+                setupCategoryFilters();
+                
+                // Setup search
+                setupSearch();
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                app.showNotification('فشل تحميل البيانات', 'error');
+            }
+        });
+
+        async function loadPopularProducts() {
+            // In a real app, this would be an API call
+            // For demo purposes, we'll return mock data
+            return [
+                {
+                    _id: '1',
+                    name: 'بيتزا مارغريتا',
+                    description: 'بيتزا كلاسيكية بالإضافات الإيطالية',
+                    price: 150,
+                    images: ['/assets/images/pizza.jpg'],
+                    rating: 4.8,
+                    restaurant: { name: 'بيتزا هت' }
+                },
+                {
+                    _id: '2',
+                    name: 'برجر دبل تشيز',
+                    description: 'برجر كبير مع جبن مذاب مزدوج',
+                    price: 120,
+                    images: ['/assets/images/burger.jpg'],
+                    rating: 4.5,
+                    restaurant: { name: 'برجر كنج' }
+                },
+                {
+                    _id: '3',
+                    name: 'كباب مشوي',
+                    description: 'كباب مشوي مع أرز وخضار',
+                    price: 180,
+                    images: ['/assets/images/kebab.jpg'],
+                    rating: 4.9,
+                    restaurant: { name: 'مطعم الشواء' }
+                },
+                {
+                    _id: '4',
+                    name: 'سلطة قيسر',
+                    description: 'سلطة طازجة مع الدجاج المشوي',
+                    price: 80,
+                    images: ['/assets/images/salad.jpg'],
+                    rating: 4.7,
+                    restaurant: { name: 'سلطة تايم' }
+                }
+            ];
+        }
+
+        function displayRestaurants(restaurants) {
+            const container = document.getElementById('featured-restaurants');
+            
+            if (!restaurants || restaurants.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-store"></i><p>لا يوجد مطاعم متاحة</p></div>';
+                return;
+            }
+
+            container.innerHTML = restaurants.map(restaurant => `
+                <div class="card restaurant-card" onclick="window.location.href='restaurant.html?id=${restaurant._id}'">
+                    <div class="restaurant-header">
+                        <img src="${restaurant.logo || '/assets/images/default-restaurant.png'}" alt="${restaurant.name}" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>${restaurant.name}</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${restaurant.rating || 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> ${restaurant.address}</span>
+                        <span><i class="fas fa-clock"></i> ${restaurant.deliveryTime || '30-45 دقيقة'}</span>
+                        <span><i class="fas fa-motorcycle"></i> ${restaurant.deliveryFee || 0} EGP</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        ${restaurant.cuisineType?.join(' • ') || 'مطعم متعدد الأطعمة'}
+                    </div>
+                    <div class="restaurant-status">
+                        <span class="badge ${restaurant.isOpen ? 'badge-success' : 'badge-danger'}">
+                            ${restaurant.isOpen ? 'مفتوح' : 'مغلق'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('popular-products');
+            
+            if (!products || products.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><p>لا يوجد أطباق متاحة</p></div>';
+                return;
+            }
+
+            container.innerHTML = products.map(product => `
+                <div class="card product-card">
+                    <img src="${product.images[0] || '/assets/images/default-food.png'}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p>${product.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <span class="product-price">${app.formatCurrency(product.price)}</span>
+                            <span class="restaurant-name" style="font-size: 14px; color: #666;">${product.restaurant.name}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>${product.rating || 0}</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); app.addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')}, 1)">
+                                <i class="fas fa-plus"></i>
+                                أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setupCategoryFilters() {
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', async () => {
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    const category = tab.dataset.category;
+                    
+                    // Filter restaurants or products based on category
+                    // This would typically call an API
+                    console.log('Filter by category:', category);
+                });
+            });
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('search-input');
+            
+            if (searchInput) {
+                searchInput.addEventListener('keypress', async (e) => {
+                    if (e.key === 'Enter') {
+                        const query = e.target.value.trim();
+                        if (query) {
+                            // Search for restaurants or products
+                            window.location.href = `restaurants.html?search=${encodeURIComponent(query)}`;
+                        }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodOrder - منصة طلب الطعام</title>
+    <link rel="stylesheet" href="frontend/assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                FoodOrder
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active">الصفحة الرئيسية</a></li>
+                <li><a href="#restaurants">المطاعم</a></li>
+                <li><a href="#how-it-works">كيف تعمل</a></li>
+                <li><a href="#contact">اتصل بنا</a></li>
+            </ul>
+            <div class="user-actions">
+                <button class="btn btn-outline auth-link" onclick="window.location.href='frontend/user/login.html'">
+                    <i class="fas fa-user"></i>
+                    تسجيل الدخول
+                </button>
+                <button class="btn btn-primary auth-link" onclick="window.location.href='frontend/user/register.html'">
+                    <i class="fas fa-user-plus"></i>
+                    انشئ حساب
+                </button>
+                <div class="user-info user-link" id="user-info" style="display: none;">
+                    <span>مرحبا</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>اطلب طعامك المفضل الآن</h1>
+            <p>اختر من أفضل المطاعم في منطقتك واستمتع بتوصيل سريع</p>
+            <div class="search-bar">
+                <input type="text" placeholder="ابحث عن مطعم أو طبق..." id="main-search">
+                <button class="btn btn-primary" onclick="searchFromHome()">
+                    <i class="fas fa-search"></i>
+                    بحث
+                </button>
+            </div>
+            <div style="margin-top: 30px;">
+                <button class="btn btn-secondary btn-lg" onclick="window.location.href='frontend/user/register.html'">
+                    <i class="fas fa-user-plus"></i>
+                    انشئ حساب جديد
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="container" style="margin-bottom: 40px;">
+        <h2 class="section-title">الأقسام الشعبية</h2>
+        <div class="category-tabs">
+            <button class="category-tab" onclick="filterByCategory('all')">
+                <i class="fas fa-utensils"></i>
+                <span>الكل</span>
+            </button>
+            <button class="category-tab" onclick="filterByCategory('pizza')">
+                <i class="fas fa-pizza-slice"></i>
+                <span>بيتزا</span>
+            </button>
+            <button class="category-tab" onclick="filterByCategory('burger')">
+                <i class="fas fa-hamburger"></i>
+                <span>برجر</span>
+            </button>
+            <button class="category-tab" onclick="filterByCategory('kebab')">
+                <i class="fas fa-drumstick-bite"></i>
+                <span>كباب</span>
+            </button>
+            <button class="category-tab" onclick="filterByCategory('salad')">
+                <i class="fas fa-leaf"></i>
+                <span>سلطة</span>
+            </button>
+            <button class="category-tab" onclick="filterByCategory('dessert')">
+                <i class="fas fa-ice-cream"></i>
+                <span>حلويات</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Featured Restaurants -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">المطاعم المميزة</h2>
+            <div class="dashboard-grid" id="featured-restaurants">
+                <div class="card restaurant-card">
+                    <div class="restaurant-header">
+                        <img src="frontend/assets/images/pizza-hut.png" alt="بيتزا هت" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>بيتزا هت</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> القاهرة، مصر</span>
+                        <span><i class="fas fa-clock"></i> 30-45 دقيقة</span>
+                        <span><i class="fas fa-motorcycle"></i> 20 EGP</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        بيتزا • إيطالي • وجبات سريعة
+                    </div>
+                    <div class="restaurant-status">
+                        <span class="badge badge-success">مفتوح</span>
+                    </div>
+                </div>
+                
+                <div class="card restaurant-card">
+                    <div class="restaurant-header">
+                        <img src="frontend/assets/images/mcdonalds.png" alt="ماكدونالدز" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>ماكدونالدز</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> الجيزة، مصر</span>
+                        <span><i class="fas fa-clock"></i> 25-40 دقيقة</span>
+                        <span><i class="fas fa-motorcycle"></i> 15 EGP</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        برجر • وجبات سريعة • أمريكي
+                    </div>
+                    <div class="restaurant-status">
+                        <span class="badge badge-success">مفتوح</span>
+                    </div>
+                </div>
+                
+                <div class="card restaurant-card">
+                    <div class="restaurant-header">
+                        <img src="frontend/assets/images/kfc.png" alt="KFC" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>KFC</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.7</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> القاهرة الجديدة، مصر</span>
+                        <span><i class="fas fa-clock"></i> 30-50 دقيقة</span>
+                        <span><i class="fas fa-motorcycle"></i> 25 EGP</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        دجاج • وجبات سريعة • أمريكي
+                    </div>
+                    <div class="restaurant-status">
+                        <span class="badge badge-success">مفتوح</span>
+                    </div>
+                </div>
+                
+                <div class="card restaurant-card">
+                    <div class="restaurant-header">
+                        <img src="frontend/assets/images/starbucks.png" alt="ستاربكس" class="restaurant-logo">
+                        <div class="restaurant-info">
+                            <h3>ستاربكس</h3>
+                            <div class="restaurant-rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant-details">
+                        <span><i class="fas fa-map-marker-alt"></i> الزمالك، مصر</span>
+                        <span><i class="fas fa-clock"></i> 20-35 دقيقة</span>
+                        <span><i class="fas fa-motorcycle"></i> 10 EGP</span>
+                    </div>
+                    <div class="restaurant-cuisines">
+                        مشروبات • قهوة • حلويات
+                    </div>
+                    <div class="restaurant-status">
+                        <span class="badge badge-success">مفتوح</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how-it-works" style="background-color: #f9f9f9;">
+        <div class="container">
+            <h2 class="section-title">كيف تعمل المنصة</h2>
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-search" style="font-size: 48px; color: var(--primary-color); margin-bottom: 15px;"></i>
+                        <h3>ابحث عن مطعم</h3>
+                        <p>اختر من قائمة واسعة من المطاعم المتاحة في منطقتك. يمكنك تصفح الأطباق والتقييمات.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-shopping-cart" style="font-size: 48px; color: var(--secondary-color); margin-bottom: 15px;"></i>
+                        <h3>اطلب طعامك</h3>
+                        <p>اختر الأطباق المفضلة لديك وأضفها إلى سلة المشتريات. يمكنك تخصيص طلبك كما تريد.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <i class="fas fa-motorcycle" style="font-size: 48px; color: var(--primary-color); margin-bottom: 15px;"></i>
+                        <h3>استلم طلبك</h3>
+                        <p>سيتم توصيل طلبك إلى باب منزلك في أسرع وقت ممكن من قبل مناديب موثقين.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Dishes -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">الأطباق الشعبية</h2>
+            <div class="dashboard-grid" id="popular-dishes">
+                <div class="card product-card">
+                    <img src="frontend/assets/images/pizza.jpg" alt="بيتزا مارغريتا" class="product-image">
+                    <div class="product-info">
+                        <h3>بيتزا مارغريتا</h3>
+                        <p>بيتزا كلاسيكية بالإضافات الإيطالية</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <span class="product-price">150 EGP</span>
+                            <span class="restaurant-name" style="font-size: 14px; color: #666;">بيتزا هت</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.8</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i>
+                                أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card product-card">
+                    <img src="frontend/assets/images/burger.jpg" alt="برجر دبل تشيز" class="product-image">
+                    <div class="product-info">
+                        <h3>برجر دبل تشيز</h3>
+                        <p>برجر كبير مع جبن مذاب مزدوج</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <span class="product-price">120 EGP</span>
+                            <span class="restaurant-name" style="font-size: 14px; color: #666;">ماكدونالدز</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.5</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i>
+                                أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card product-card">
+                    <img src="frontend/assets/images/kebab.jpg" alt="كباب مشوي" class="product-image">
+                    <div class="product-info">
+                        <h3>كباب مشوي</h3>
+                        <p>كباب مشوي مع أرز وخضار</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <span class="product-price">180 EGP</span>
+                            <span class="restaurant-name" style="font-size: 14px; color: #666;">مطعم الشواء</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.9</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i>
+                                أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card product-card">
+                    <img src="frontend/assets/images/salad.jpg" alt="سلطة قيسر" class="product-image">
+                    <div class="product-info">
+                        <h3>سلطة قيسر</h3>
+                        <p>سلطة طازجة مع الدجاج المشوي</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                            <span class="product-price">80 EGP</span>
+                            <span class="restaurant-name" style="font-size: 14px; color: #666;">سلطة تايم</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>4.7</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i>
+                                أضف للسلة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mobile App Download -->
+    <section class="section" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;">
+                <div>
+                    <h2 style="margin-bottom: 20px;">تحميل تطبيق FoodOrder</h2>
+                    <p style="margin-bottom: 30px; font-size: 18px;">
+                        اطلب طعامك من أي مكان وفي أي وقت. حمل تطبيقنا الآن واستمتع بتجربة سهلة وسريعة.
+                    </p>
+                    <div style="display: flex; gap: 15px;">
+                        <img src="frontend/assets/images/google-play.png" alt="Google Play" style="height: 50px; cursor: pointer;">
+                        <img src="frontend/assets/images/app-store.png" alt="App Store" style="height: 50px; cursor: pointer;">
+                    </div>
+                </div>
+                <div>
+                    <img src="frontend/assets/images/phone-mockup.png" alt="Phone Mockup" style="max-width: 100%;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section" id="contact">
+        <div class="container">
+            <h2 class="section-title">اتصل بنا</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <div>
+                    <h3 style="margin-bottom: 20px;">هل لديك أي أسئلة؟</h3>
+                    <p style="margin-bottom: 20px;">
+                        نحن هنا لمساعدتك. اتصل بنا من خلال المعلومات أدناه أو استخدم نموذج الاتصال.
+                    </p>
+                    <div style="display: flex; gap: 20px;">
+                        <div>
+                            <i class="fas fa-phone" style="font-size: 24px; color: var(--primary-color); margin-bottom: 10px; display: block;"></i>
+                            <h4>رقم الهاتف</h4>
+                            <p>+20 123 456 7890</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-envelope" style="font-size: 24px; color: var(--secondary-color); margin-bottom: 10px; display: block;"></i>
+                            <h4>البريد الإلكتروني</h4>
+                            <p>support@foodorder.com</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-map-marker-alt" style="font-size: 24px; color: var(--primary-color); margin-bottom: 10px; display: block;"></i>
+                            <h4>العنوان</h4>
+                            <p>القاهرة، مصر</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">ارسال رسالة</h3>
+                    <form id="contact-form">
+                        <div class="form-group">
+                            <label for="contact-name">الاسم الكامل</label>
+                            <input type="text" id="contact-name" placeholder="ادخل اسمك الكامل" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-email">البريد الإلكتروني</label>
+                            <input type="email" id="contact-email" placeholder="example@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-subject">الموضوع</label>
+                            <select id="contact-subject" required>
+                                <option value="">اختر الموضوع</option>
+                                <option value="general">استفسار عام</option>
+                                <option value="order">مشكلة في الطلب</option>
+                                <option value="restaurant">انضمام مطعم</option>
+                                <option value="delivery">انضمام مندوب توصيل</option>
+                                <option value="feedback">ملاحظات</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message">الرسالة</label>
+                            <textarea id="contact-message" placeholder="ادخل رسالتك" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            ارسال الرسالة
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder</h3>
+                    <p>منصة طلب الطعام رقم 1 في المنطقة. نقدم أفضل تجربة لطلب الطعام عبر الإنترنت.</p>
+                    <div style="display: flex; gap: 15px; margin-top: 20px;">
+                        <a href="#" style="color: white; font-size: 20px;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color: white; font-size: 20px;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color: white; font-size: 20px;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color: white; font-size: 20px;"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>روابط سريعة</h3>
+                    <ul>
+                        <li><a href="#">الصفحة الرئيسية</a></li>
+                        <li><a href="#restaurants">المطاعم</a></li>
+                        <li><a href="#how-it-works">كيف تعمل</a></li>
+                        <li><a href="#contact">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>الخدمات</h3>
+                    <ul>
+                        <li><a href="#">طلب الطعام</a></li>
+                        <li><a href="#">انضم كمطعم</a></li>
+                        <li><a href="#">انضم كمندوب توصيل</a></li>
+                        <li><a href="#">المساعدة</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login/Register Modal -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="auth-modal-title">تسجيل الدخول</h2>
+                <span class="modal-close" onclick="app.hideModal('auth-modal')">&times;</span>
+            </div>
+            <div class="modal-body" id="auth-modal-content">
+                <!-- Auth forms will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="frontend/assets/js/app.js"></script>
+    <script>
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            const user = app.getCurrentUser();
+            if (user) {
+                // Redirect based on role
+                app.redirectToDashboard();
+            }
+            
+            // Setup contact form
+            document.getElementById('contact-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendContactMessage();
+            });
+        });
+
+        function searchFromHome() {
+            const query = document.getElementById('main-search').value.trim();
+            if (query) {
+                window.location.href = `frontend/user/restaurants.html?search=${encodeURIComponent(query)}`;
+            }
+        }
+
+        function filterByCategory(category) {
+            window.location.href = `frontend/user/restaurants.html?category=${category}`;
+        }
+
+        function sendContactMessage() {
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value.trim();
+            
+            if (!name || !email || !subject || !message) {
+                app.showNotification('يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+            
+            // In a real app, this would send the message to the server
+            app.showNotification('شكرًا لتواصلك معنا! سنرد عليك قريبًا.', 'success');
+            
+            // Reset form
+            document.getElementById('contact-form').reset();
+        }
+
+        // Add smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

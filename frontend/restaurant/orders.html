@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الطلبات - المطعم</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                FoodOrder - المطعم
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">لوحة التحكم</a></li>
+                <li><a href="menu.html">القائمة</a></li>
+                <li><a href="orders.html" class="active">الطلبات</a></li>
+                <li><a href="profile.html">ملفي الشخصي</a></li>
+            </ul>
+            <div class="user-actions">
+                <div class="user-info" id="user-info">
+                    <span>مرحبا</span>
+                </div>
+                <button class="btn btn-outline" onclick="app.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container" style="margin-top: 30px;">
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs">
+            <a href="index.html">لوحة التحكم</a>
+            <span>الطلبات</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>إدارة الطلبات</h1>
+        </div>
+
+        <!-- Order Status Tabs -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body">
+                <div class="tabs">
+                    <button class="tab active" data-status="all" onclick="filterOrders('all')">الكل</button>
+                    <button class="tab" data-status="Pending" onclick="filterOrders('Pending')">معلق</button>
+                    <button class="tab" data-status="Confirmed" onclick="filterOrders('Confirmed')">مؤكد</button>
+                    <button class="tab" data-status="Preparing" onclick="filterOrders('Preparing')">جاري التحضير</button>
+                    <button class="tab" data-status="Ready for Delivery" onclick="filterOrders('Ready for Delivery')">جاهز للتوصيل</button>
+                    <button class="tab" data-status="On the Way" onclick="filterOrders('On the Way')">في الطريق</button>
+                    <button class="tab" data-status="Delivered" onclick="filterOrders('Delivered')">تم التوصيل</button>
+                    <button class="tab" data-status="Cancelled" onclick="filterOrders('Cancelled')">ملغي</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div id="orders-list">
+            <!-- Orders will be loaded here -->
+            <div class="card">
+                <div class="spinner"></div>
+                <p style="text-align: center; margin-top: 10px;">جاري تحميل الطلبات...</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display: none;">
+            <!-- Pagination buttons will be added here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FoodOrder - المطعم</h3>
+                    <p>ادارة طلبات مطعمك بفعالية</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 FoodOrder. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="order-details-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title">تفاصيل الطلب</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body" id="order-details-content">
+                <!-- Order details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="app.hideModal('order-details-modal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/app.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentStatus = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load orders
+                await loadOrders();
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                app.showNotification('فشل تحميل الطلبات', 'error');
+            }
+        });
+
+        async function loadOrders(page = 1, status = null) {
+            currentPage = page;
+            
+            if (status) {
+                currentStatus = status;
+            }
+            
+            try {
+                const params = {
+                    page,
+                    limit: 10
+                };
+                
+                if (currentStatus !== 'all') {
+                    params.status = currentStatus;
+                }
+                
+                const response = await app.makeRequest(`/restaurant/orders?${new URLSearchParams(params)}`);
+                
+                displayOrders(response.data);
+                updatePagination(response.total, response.pages);
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('orders-list').innerHTML = '<div class="empty-state"><i class="fas fa-box"></i><p>فشل تحميل الطلبات</p></div>';
+            }
+        }
+
+        function displayOrders(orders) {
+            const container = document.getElementById('orders-list');
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-box"></i><p>لا يوجد طلبات</p></div>';
+                return;
+            }
+            
+            container.innerHTML = orders.map(order => `
+                <div class="card order-card">
+                    <div class="order-header">
+                        <div>
+                            <h3 class="order-number">طلب #${order.orderNumber}</h3>
+                            <p style="color: #666; font-size: 14px; margin-top: 5px;">
+                                ${app.formatDate(order.createdAt)}
+                            </p>
+                        </div>
+                        <div>
+                            <span class="order-status ${order.status.toLowerCase().replace(/\s+/g, '-')}">
+                                ${getStatusText(order.status)}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="order-body" style="padding: 15px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; gap: 20px; margin-bottom: 15px;">
+                            <div style="flex: 1;">
+                                <h4><i class="fas fa-user"></i> ${order.user?.username || 'غير معروف'}</h4>
+                                <p style="color: #666; font-size: 14px;">
+                                    <i class="fas fa-phone"></i> ${order.user?.phone || ''}
+                                </p>
+                                <p style="color: #666; font-size: 14px;">
+                                    <i class="fas fa-map-marker-alt"></i> ${order.deliveryAddress}
+                                </p>
+                            </div>
+                            <div style="text-align: left;">
+                                <h4><i class="fas fa-money-bill-wave"></i> ${app.formatCurrency(order.total)}</h4>
+                                <p style="color: #666; font-size: 14px;">
+                                    ${order.items.length} ${order.items.length === 1 ? 'صنف' : 'أصناف'}
+                                </p>
+                                <p style="color: #666; font-size: 14px;">
+                                    <i class="fas fa-credit-card"></i> ${order.paymentMethod}
+                                </p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            ${order.items.slice(0, 3).map(item => `
+                                <span class="badge badge-info" style="margin-bottom: 5px;">
+                                    ${item.quantity}x ${item.product?.name || 'غير معروف'}
+                                </span>
+                            `).join('')}
+                            ${order.items.length > 3 ? `<span class="badge badge-secondary">+${order.items.length - 3} أخرى</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="order-footer" style="padding: 15px 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <button class="btn btn-sm btn-outline" onclick="showOrderDetails('${order._id}')">
+                                    <i class="fas fa-eye"></i>
+                                    عرض التفاصيل
+                                </button>
+                                ${canUpdateStatus(order) ? `
+                                    <button class="btn btn-sm btn-primary" onclick="showStatusModal('${order._id}', '${order.status}')" style="margin-left: 10px;">
+                                        <i class="fas fa-exchange-alt"></i>
+                                        تغيير الحالة
+                                    </button>
+                                ` : ''}
+                            </div>
+                            ${order.deliveryPerson ? `
+                                <div style="text-align: left;">
+                                    <p style="font-size: 14px; margin-bottom: 5px;">
+                                        <i class="fas fa-motorcycle"></i>
+                                        ${order.deliveryPerson.username || 'مندوب توصيل'}
+                                    </p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'Pending': 'معلق',
+                'Confirmed': 'مؤكد',
+                'Preparing': 'جاري التحضير',
+                'Ready for Delivery': 'جاهز للتوصيل',
+                'On the Way': 'في الطريق',
+                'Delivered': 'تم التوصيل',
+                'Cancelled': 'ملغي'
+            };
+            return statusMap[status] || status;
+        }
+
+        function canUpdateStatus(order) {
+            return ['Pending', 'Confirmed', 'Preparing', 'Ready for Delivery'].includes(order.status);
+        }
+
+        function filterOrders(status) {
+            currentStatus = status;
+            currentPage = 1;
+            loadOrders();
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-status="${status}"]`).classList.add('active');
+        }
+
+        function updatePagination(total, pages) {
+            const pagination = document.getElementById('pagination');
+            
+            if (total <= 10) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pagination.innerHTML = '';
+            
+            // Previous button
+            if (currentPage > 1) {
+                pagination.innerHTML += `
+                    <button onclick="loadOrders(${currentPage - 1}, '${currentStatus}')" class="btn">
+                        <i class="fas fa-chevron-right"></i>
+                        السابق
+                    </button>
+                `;
+            }
+            
+            // Page numbers
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(pages, currentPage + 2);
+            
+            if (startPage > 1) {
+                pagination.innerHTML += `<button onclick="loadOrders(1, '${currentStatus}')" class="btn">1</button>`;
+                if (startPage > 2) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pagination.innerHTML += `
+                    <button onclick="loadOrders(${i}, '${currentStatus}')" class="btn ${i === currentPage ? 'active' : ''}">${i}</button>
+                `;
+            }
+            
+            if (endPage < pages) {
+                if (endPage < pages - 1) {
+                    pagination.innerHTML += `<button class="btn" disabled>...</button>`;
+                }
+                pagination.innerHTML += `<button onclick="loadOrders(${pages}, '${currentStatus}')" class="btn">${pages}</button>`;
+            }
+            
+            // Next button
+            if (currentPage < pages) {
+                pagination.innerHTML += `
+                    <button onclick="loadOrders(${currentPage + 1}, '${currentStatus}')" class="btn">
+                        التالي
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+        }
+
+        async function showOrderDetails(orderId) {
+            try {
+                const response = await app.makeRequest(`/restaurant/orders/${orderId}`);
+                const order = response;
+                
+                const modal = document.getElementById('order-details-modal');
+                const content = document.getElementById('order-details-content');
+                
+                content.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h3>طلب #${order.orderNumber}</h3>
+                        <p style="color: #666;">${app.formatDate(order.createdAt)}</p>
+                        <span class="status-badge ${order.status.toLowerCase().replace(/\s+/g, '-')}">
+                            ${getStatusText(order.status)}
+                        </span>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-user"></i> معلومات العميل</h4>
+                        <div style="display: flex; gap: 15px; align-items: center; padding: 10px; background-color: #f9f9f9; border-radius: var(--border-radius);">
+                            <img src="${order.user?.profileImage || '/assets/images/default-avatar.png'}" 
+                                 alt="${order.user?.username}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;">
+                            <div>
+                                <h5>${order.user?.username}</h5>
+                                <p style="color: #666; font-size: 14px;"><i class="fas fa-phone"></i> ${order.user?.phone}</p>
+                                <p style="color: #666; font-size: 14px;"><i class="fas fa-map-marker-alt"></i> ${order.deliveryAddress}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-shopping-cart"></i> العناصر المطلوبة</h4>
+                        <div style="overflow-x: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>السعر</th>
+                                        <th>الكمية</th>
+                                        <th>المجموع</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${order.items.map(item => `
+                                        <tr>
+                                            <td>
+                                                <div style="display: flex; align-items: center; gap: 10px;">
+                                                    <img src="${item.product?.images[0] || '/assets/images/default-food.png'}" 
+                                                         alt="${item.product?.name}" 
+                                                         style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                                    <span>${item.product?.name || 'غير معروف'}</span>
+                                                </div>
+                                                ${item.specialInstructions ? `<p style="font-size: 12px; color: #666; margin-top: 5px;">${item.specialInstructions}</p>` : ''}
+                                            </td>
+                                            <td>${app.formatCurrency(item.price)}</td>
+                                            <td>${item.quantity}</td>
+                                            <td>${app.formatCurrency(item.price * item.quantity)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-money-bill-wave"></i> ملخص الدفع</h4>
+                        <div class="order-summary">
+                            <div class="order-summary-item">
+                                <span class="label">المجموع الفرعي</span>
+                                <span class="value">${app.formatCurrency(order.subtotal)}</span>
+                            </div>
+                            <div class="order-summary-item">
+                                <span class="label">تكلفة التوصيل</span>
+                                <span class="value">${app.formatCurrency(order.deliveryFee)}</span>
+                            </div>
+                            <div class="order-summary-item">
+                                <span class="label">الضريبة</span>
+                                <span class="value">${app.formatCurrency(order.tax)}</span>
+                            </div>
+                            <div class="order-summary-item" style="border-top: 2px solid var(--primary-color); padding-top: 10px; margin-top: 10px;">
+                                <span class="label" style="font-weight: bold;">الإجمالي</span>
+                                <span class="value" style="font-weight: bold; color: var(--primary-color);">${app.formatCurrency(order.total)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4><i class="fas fa-credit-card"></i> طريقة الدفع</h4>
+                        <p><span class="badge badge-info">${order.paymentMethod}</span></p>
+                    </div>
+                    
+                    ${order.notes ? `
+                        <div style="margin-bottom: 20px;">
+                            <h4><i class="fas fa-sticky-note"></i> ملاحظات العميل</h4>
+                            <p style="padding: 10px; background-color: #f9f9f9; border-radius: var(--border-radius);">${order.notes}</p>
+                        </div>
+                    ` : ''}
+                    
+                    ${order.deliveryPerson ? `
+                        <div style="margin-bottom: 20px;">
+                            <h4><i class="fas fa-motorcycle"></i> مندوب التوصيل</h4>
+                            <div style="display: flex; gap: 15px; align-items: center; padding: 10px; background-color: #f9f9f9; border-radius: var(--border-radius);">
+                                <img src="${order.deliveryPerson.profileImage || '/assets/images/default-avatar.png'}" 
+                                     alt="${order.deliveryPerson.username}" 
+                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;">
+                                <div>
+                                    <h5>${order.deliveryPerson.username}</h5>
+                                    <p style="color: #666; font-size: 14px;"><i class="fas fa-phone"></i> ${order.deliveryPerson.phone}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${canUpdateStatus(order) ? `
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                            <button class="btn btn-primary" onclick="showStatusModal('${order._id}', '${order.status}')">
+                                <i class="fas fa-exchange-alt"></i>
+                                تغيير حالة الطلب
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                app.showModal('order-details-modal');
+                
+            } catch (error) {
+                console.error('Error loading order details:', error);
+                app.showNotification('فشل تحميل تفاصيل الطلب', 'error');
+            }
+        }
+
+        function showStatusModal(orderId, currentStatus) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'status-modal';
+            
+            const nextStatuses = {
+                'Pending': ['Confirmed', 'Cancelled'],
+                'Confirmed': ['Preparing', 'Cancelled'],
+                'Preparing': ['Ready for Delivery', 'Cancelled'],
+                'Ready for Delivery': ['On the Way'],
+                'On the Way': ['Delivered']
+            };
+            
+            const availableStatuses = nextStatuses[currentStatus] || [];
+            
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">تغيير حالة الطلب</h2>
+                        <span class="modal-close" onclick="document.getElementById('status-modal').remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <p>الحالة الحالية: <span class="status-badge ${currentStatus.toLowerCase().replace(/\s+/g, '-')}">${getStatusText(currentStatus)}</span></p>
+                        <p style="margin-top: 15px;">اختر الحالة الجديدة:</p>
+                        <div style="margin-top: 15px;">
+                            ${availableStatuses.map(status => `
+                                <button class="btn btn-outline" 
+                                        onclick="updateOrderStatus('${orderId}', '${status}', document.getElementById('status-modal'))" 
+                                        style="margin-bottom: 10px; width: 100%; text-align: right;">
+                                    ${getStatusText(status)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="document.getElementById('status-modal').remove()">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            app.showModal('status-modal');
+        }
+
+        async function updateOrderStatus(orderId, newStatus, modalElement) {
+            try {
+                await app.makeRequest(`/restaurant/orders/${orderId}/status`, 'PUT', { status: newStatus });
+                
+                app.showNotification(`تم تحديث حالة الطلب إلى ${getStatusText(newStatus)}`, 'success');
+                
+                // Close modal
+                if (modalElement) {
+                    modalElement.remove();
+                }
+                
+                // Refresh orders
+                loadOrders(currentPage, currentStatus);
+                
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                app.showNotification('فشل تحديث حالة الطلب', 'error');
+            }
+        }
+
+        // Real-time updates
+        if (window.socket) {
+            window.socket.on('newOrder', (data) => {
+                app.showNotification(`طلب جديد: #${data.orderNumber}`, 'success');
+                loadOrders(currentPage, currentStatus);
+            });
+            
+            window.socket.on('orderStatusUpdated', (data) => {
+                loadOrders(currentPage, currentStatus);
+            });
+        }
+    </script>
+</body>
+</html>
